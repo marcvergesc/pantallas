@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantallas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F1F3FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1021" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pantallas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;800&amp;family=Chivo+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+/* Plan: herramienta de móvil para apuntar con un toque. Una columna (dos en pantallas anchas). El énfasis va en los dos cronómetros; lo demás queda tranquilo. Azul = TV y ámbar = móvil en toda la página. */
+:root{--bg:#F1F3FA;--surface:#FFFFFF;--ink:#131A33;--muted:#59627F;--line:#D8DDEC;--tv:#2B50E0;--tv-ink:#FFFFFF;--mov:#F2A60C;--mov-ink:#2B1C00;--ok:#16794A;--over:#C4311E;--over-ink:#FFFFFF;--font-display:"Chivo",system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"Chivo Mono",ui-monospace,"SF Mono",Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1021;--surface:#151B35;--ink:#E9ECF8;--muted:#9AA3C3;--line:#2B3357;--tv:#7F97FF;--tv-ink:#0A1030;--mov:#FFC23D;--mov-ink:#2B1C00;--ok:#56D394;--over:#FF8370;--over-ink:#2A0700;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1021;--surface:#151B35;--ink:#E9ECF8;--muted:#9AA3C3;--line:#2B3357;--tv:#7F97FF;--tv-ink:#0A1030;--mov:#FFC23D;--mov-ink:#2B1C00;--ok:#56D394;--over:#FF8370;--over-ink:#2A0700;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.45 var(--font-display)}
+h1,h2,p{margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.tarjeta{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.pagina{max-width:1000px;margin:0 auto;padding:20px 16px 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.col{display:grid;gap:16px;align-content:start}
+@media (min-width:860px){.pagina{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.ancho{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<style>
+.cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 16px;padding-top:4px}
+.cab h1{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.cab-fecha{color:var(--muted);margin-top:2px}
+.cab-fecha::first-letter{text-transform:uppercase}
+.estado{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.85rem;color:var(--muted)}
+.estado::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--muted)}
+.estado[data-e="ok"]::before{background:var(--ok);border-color:var(--ok)}
+.estado[data-e="mal"]::before{background:var(--over);border-color:var(--over);border-radius:2px}
+.aviso{padding:12px 14px;border:1px solid var(--over);border-left-width:6px;border-radius:12px;background:var(--surface)}
+</style>
+<header class="cab ancho">
+  <div>
+    <h1>Pantallas</h1>
+    <p class="cab-fecha" id="fecha-hoy"></p>
+  </div>
+  <p class="estado" id="estado" data-e="espera" role="status">Conectando…</p>
+</header>
+<p class="aviso ancho" id="aviso" hidden></p>
+
+<div class="col">
+
+<style>
+.hoy{display:grid;gap:14px}
+.hoy-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.dur{display:flex;align-items:baseline;white-space:nowrap}
+.dur .u{font-family:var(--font-display);font-weight:600;letter-spacing:0}
+.hoy-total{font-weight:700;line-height:1}
+.hoy-total .n{font-size:clamp(2.6rem,13vw,3.6rem);letter-spacing:-.04em}
+.hoy-total .u{font-size:1.05rem;color:var(--muted);margin:0 12px 0 4px}
+.regla-pista{position:relative;height:30px;border-radius:9px;background:var(--bg);border:1px solid var(--line)}
+.regla-barras{position:absolute;inset:0;display:flex;border-radius:8px;overflow:hidden}
+.seg{height:100%;transition:width .4s ease}
+.seg-tv{background:var(--tv)}
+.seg-mov{background:var(--mov)}
+.regla-marcas{position:relative;height:28px;margin-top:3px}
+.marca{position:absolute;top:0;width:1px;height:5px;background:var(--muted)}
+.marca.con-txt{height:9px}
+.marca.ultima{margin-left:-1px}
+.marca span{position:absolute;top:11px;left:50%;transform:translateX(-50%);font-size:.72rem;font-style:normal;color:var(--muted);white-space:nowrap}
+.marca.primera span{left:0;transform:none}
+.marca.ultima span{left:auto;right:0;transform:none}
+.leyenda{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.leyenda li{display:flex;align-items:center;gap:8px}
+.leyenda strong{font-weight:700}
+.punto{width:12px;height:12px;border-radius:3px;background:var(--tv)}
+.punto-mov{background:var(--mov)}
+</style>
+<section class="tarjeta hoy" aria-labelledby="t-hoy">
+  <div class="hoy-top">
+    <h2 id="t-hoy">Hoy</h2>
+  </div>
+  <p class="hoy-total dur num" id="hoy-total"></p>
+  <div class="regla" id="regla" role="img" aria-label="">
+    <div class="regla-pista">
+      <div class="regla-barras"><span class="seg seg-tv" id="seg-tv"></span><span class="seg seg-mov" id="seg-mov"></span></div>
+    </div>
+    <div class="regla-marcas" id="regla-marcas"></div>
+  </div>
+  <ul class="leyenda">
+    <li><span class="punto"></span>TV <strong class="num" id="hoy-tv"></strong></li>
+    <li><span class="punto punto-mov"></span>Móvil <strong class="num" id="hoy-mov"></strong></li>
+  </ul>
+</section>
+
+<style>
+.cronos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:339px){.cronos{grid-template-columns:minmax(0,1fr)}}
+.crono{--c:var(--tv);--c-ink:var(--tv-ink);display:grid;gap:8px;padding:16px;border-radius:18px;border:2px solid var(--c);background:var(--surface);transition:background-color .25s ease,color .25s ease}
+.crono[data-d="mov"]{--c:var(--mov);--c-ink:var(--mov-ink)}
+.crono[data-on="1"]{background:var(--c);color:var(--c-ink)}
+.crono-cab{display:flex;align-items:center;gap:8px}
+.crono-cab svg{width:26px;height:26px;flex:none}
+.crono-cab h2{flex:1}
+.crono-luz{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;opacity:.45}
+.crono[data-on="1"] .crono-luz{background:currentColor;opacity:1;animation:latido 1.4s ease-in-out infinite}
+@keyframes latido{50%{opacity:.25}}
+.crono-reloj{min-height:1.1em;font-size:clamp(1.55rem,7.4vw,2.5rem);font-weight:700;line-height:1.1;letter-spacing:-.03em}
+.crono-reloj .u{font-size:.8rem;margin:0 7px 0 3px}
+.crono-sub{min-height:2.5em;font-size:.82rem;line-height:1.25;color:var(--muted)}
+.crono[data-on="1"] .crono-sub{color:inherit}
+.crono-btn{min-height:54px;padding:8px 10px;border:0;border-radius:14px;background:var(--c);color:var(--c-ink);font-size:1.02rem;font-weight:800}
+.crono[data-on="1"] .crono-btn{background:var(--c-ink);color:var(--c)}
+.crono-btn:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<section class="cronos" aria-label="Cronómetros">
+  <article class="crono" id="crono-tv" data-d="tv" data-on="0">
+    <div class="crono-cab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+      <h2>TV</h2>
+      <span class="crono-luz" aria-hidden="true"></span>
+    </div>
+    <p class="crono-reloj dur num" id="reloj-tv"></p>
+    <p class="crono-sub" id="sub-tv"></p>
+    <button type="button" class="crono-btn" id="btn-tv" disabled>Empezar TV</button>
+  </article>
+  <article class="crono" id="crono-mov" data-d="mov" data-on="0">
+    <div class="crono-cab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+      <h2>Móvil</h2>
+      <span class="crono-luz" aria-hidden="true"></span>
+    </div>
+    <p class="crono-reloj dur num" id="reloj-mov"></p>
+    <p class="crono-sub" id="sub-mov"></p>
+    <button type="button" class="crono-btn" id="btn-mov" disabled>Empezar Móvil</button>
+  </article>
+</section>
+
+<style>
+.manual summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;list-style:none;cursor:pointer;font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.manual summary::-webkit-details-marker{display:none}
+.manual summary::after{content:"+";font-family:var(--font-mono);font-size:1.3rem;line-height:1}
+.manual[open] summary::after{content:"−"}
+.manual form{display:grid;gap:14px;margin-top:16px}
+.man-disp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;border:0}
+.man-disp legend{padding:0;margin-bottom:6px;font-size:.88rem;font-weight:600}
+.man-disp label{position:relative;display:block;--c:var(--tv);--c-ink:var(--tv-ink)}
+.man-disp label+label{--c:var(--mov);--c-ink:var(--mov-ink)}
+.man-disp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.man-disp span{display:grid;place-items:center;min-height:46px;border-radius:12px;border:2px solid var(--line);font-weight:600}
+.man-disp input:checked+span{border-color:var(--c);background:var(--c);color:var(--c-ink)}
+.man-disp input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.man-fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campo{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+.campo input{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:1rem;font-weight:400}
+.rapidos{display:flex;flex-wrap:wrap;gap:8px}
+.btn-suave{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:.88rem;font-weight:600}
+.btn-suave:disabled{opacity:.45;cursor:not-allowed}
+.btn-principal{min-height:48px;padding:8px 18px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:1rem;font-weight:800}
+.btn-principal:disabled{opacity:.45;cursor:not-allowed}
+.error{color:var(--over);font-size:.9rem;font-weight:600}
+</style>
+<details class="tarjeta manual" id="manual">
+  <summary>Añadir tiempo a mano</summary>
+  <form id="man-form" novalidate>
+    <fieldset class="man-disp">
+      <legend>Pantalla</legend>
+      <label><input type="radio" name="man-d" id="man-tv" value="tv" checked><span>TV</span></label>
+      <label><input type="radio" name="man-d" id="man-mov" value="mov"><span>Móvil</span></label>
+    </fieldset>
+    <div class="man-fila">
+      <label class="campo" for="man-dia"><span>Día</span><input type="date" id="man-dia" required></label>
+      <label class="campo" for="man-min"><span>Minutos</span><input type="number" id="man-min" inputmode="numeric" min="1" max="600" step="1" placeholder="30" required></label>
+    </div>
+    <div class="rapidos" role="group" aria-label="Minutos habituales">
+      <button type="button" class="btn-suave num" data-min="15">15 min</button>
+      <button type="button" class="btn-suave num" data-min="30">30 min</button>
+      <button type="button" class="btn-suave num" data-min="45">45 min</button>
+      <button type="button" class="btn-suave num" data-min="60">1 h</button>
+    </div>
+    <p class="error" id="man-error" role="alert" hidden></p>
+    <button type="submit" class="btn-principal" id="man-enviar" disabled>Añadir</button>
+  </form>
+</details>
+
+</div>
+<div class="col">
+
+<style>
+.nota{font-size:.86rem;color:var(--muted)}
+.semana{display:grid;gap:14px}
+.sem-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.sem-nav{display:flex;align-items:center;gap:6px}
+.sem-nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:1.3rem;font-weight:800;line-height:1}
+.sem-nav button:disabled{opacity:.35;cursor:not-allowed}
+.sem-nav span{min-width:9.5em;text-align:center;font-size:.9rem;font-weight:500}
+.graf{position:relative;--alto:140px;--pie:46px}
+.graf-cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dia{display:grid;grid-template-rows:calc(var(--alto) + 20px) var(--pie);min-width:0;padding:0;border:0;border-radius:10px;background:none}
+.dia-zona{display:flex;flex-direction:column;justify-content:flex-end;padding:0 14%;border-bottom:2px solid var(--line)}
+.dia-valor{position:relative;z-index:1;align-self:center;padding:0 2px;background:var(--surface);font-size:.68rem;line-height:18px;text-align:center;color:var(--muted);white-space:nowrap}
+.dia-barra{display:flex;flex-direction:column;gap:2px;border-radius:6px 6px 0 0;overflow:hidden}
+.dia-barra i{display:block;transition:height .35s ease}
+.b-mov{background:var(--mov)}
+.b-tv{background:var(--tv)}
+.dia-pie{display:grid;place-items:center;align-content:center;margin-top:6px;border-radius:10px;font-size:.82rem;line-height:1.2}
+.dia-pie b{font-weight:800}
+.dia-pie span{font-family:var(--font-mono);font-size:.76rem;color:var(--muted)}
+.dia[aria-pressed="true"] .dia-pie{background:var(--ink);color:var(--bg)}
+.dia[aria-pressed="true"] .dia-pie span{color:inherit}
+.dia.es-hoy .dia-pie b{text-decoration:underline 2px;text-underline-offset:3px}
+.dia:disabled{opacity:.35;cursor:default}
+.sem-resumen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.sem-resumen div{display:grid;gap:2px;align-content:start;padding-top:10px;border-top:1px solid var(--line)}
+.sem-resumen dt{font-size:.78rem;color:var(--muted)}
+.sem-resumen dd{margin:0;font-size:.95rem;font-weight:700}
+.vacio{color:var(--muted)}
+</style>
+<section class="tarjeta semana" aria-labelledby="t-semana">
+  <div class="sem-cab">
+    <h2 id="t-semana">Semana</h2>
+    <div class="sem-nav">
+      <button type="button" id="sem-ant" aria-label="Semana anterior">‹</button>
+      <span class="num" id="sem-rango"></span>
+      <button type="button" id="sem-sig" aria-label="Semana siguiente">›</button>
+    </div>
+  </div>
+  <div class="graf" id="graf">
+    <div class="graf-cols" id="graf-cols"></div>
+  </div>
+  <p class="vacio" id="sem-vacio" hidden>Nada apuntado esta semana.</p>
+  <dl class="sem-resumen">
+    <div><dt>Total</dt><dd class="num" id="sem-total"></dd></div>
+    <div><dt>Media por día apuntado</dt><dd class="num" id="sem-media"></dd></div>
+    <div><dt>TV</dt><dd class="num" id="sem-tv"></dd></div>
+    <div><dt>Móvil</dt><dd class="num" id="sem-mov"></dd></div>
+  </dl>
+</section>
+
+<style>
+.sesiones{display:grid;gap:12px}
+.ses-lista{list-style:none;margin:0;padding:0;display:grid}
+.ses{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.ses:first-child{padding-top:0;border-top:0}
+.ses-chip{grid-row:1/span 2;align-self:stretch;width:8px;border-radius:4px;background:var(--tv)}
+.ses[data-d="mov"] .ses-chip{background:var(--mov)}
+.ses-txt{display:grid}
+.ses-txt b{font-weight:600}
+.ses-txt span{font-size:.84rem;color:var(--muted)}
+.ses-dur{font-weight:700;white-space:nowrap}
+.ses-acc{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section class="tarjeta sesiones" aria-labelledby="t-ses">
+  <h2 id="t-ses">Sesiones de hoy</h2>
+  <ul class="ses-lista" id="ses-lista"></ul>
+  <p class="vacio" id="ses-vacio">Nada apuntado este día.</p>
+</section>
+
+<style>
+.copia{display:grid;gap:12px}
+.copia div{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section class="tarjeta copia" aria-labelledby="t-copia">
+  <h2 id="t-copia">Copia de seguridad</h2>
+  <p class="nota">Los datos están solo en este dispositivo. La copia sirve para no perderlos o para juntarlos con los de otro móvil.</p>
+  <div>
+    <button type="button" class="btn-suave" id="copia-guardar">Guardar copia</button>
+    <button type="button" class="btn-suave" id="copia-abrir">Juntar una copia</button>
+    <input type="file" id="copia-fichero" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+</div>
+</div>
+
+<style>
+dialog{width:min(420px,calc(100% - 32px));padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(8,12,30,.55)}
+dialog form{display:grid;gap:14px}
+.dlg-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:440px;margin:0 auto;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(8,12,30,.25)}
+.toast button{min-height:36px;padding:6px;border:0;background:transparent;color:inherit;font-weight:800;text-decoration:underline}
+</style>
+<dialog id="dlg-editar" aria-labelledby="editar-tit">
+  <form id="editar-form" novalidate>
+    <h2 id="editar-tit">Cambiar minutos</h2>
+    <p class="nota" id="editar-txt"></p>
+    <label class="campo" for="editar-min"><span>Minutos</span><input type="number" id="editar-min" inputmode="numeric" min="1" max="1440" step="1" required></label>
+    <p class="error" id="editar-error" role="alert" hidden></p>
+    <div class="dlg-acc">
+      <button type="button" class="btn-suave" id="editar-cancelar">Cancelar</button>
+      <button type="submit" class="btn-principal">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlg-largo" aria-labelledby="largo-tit">
+  <form id="largo-form" novalidate>
+    <h2 id="largo-tit">¿Se quedó el cronómetro en marcha?</h2>
+    <p id="largo-txt"></p>
+    <label class="campo" for="largo-min"><span>Minutos que apuntar</span><input type="number" id="largo-min" inputmode="numeric" min="1" max="1440" step="1" required></label>
+    <p class="error" id="largo-error" role="alert" hidden></p>
+    <div class="dlg-acc">
+      <button type="button" class="btn-suave" id="largo-cancelar">Seguir contando</button>
+      <button type="button" class="btn-suave" id="largo-descartar">Parar sin apuntar</button>
+      <button type="submit" class="btn-principal">Apuntar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button type="button" id="toast-btn" hidden></button></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Constantes ----------
+  const DISP = { tv: { nombre: 'TV' }, mov: { nombre: 'Móvil' } };
+  const IDS = ['tv', 'mov'];
+  const RUTA_ESTADO = 'app/estado';        // { tv: inicio|0, mov: inicio|0 }
+  const MIN = 60000;
+  const SESION_LARGA = 3 * 60 * MIN;       // a partir de aquí se pregunta antes de apuntar
+  const ALTO_GRAF = 140;                   // igual que --alto en el CSS
+
+  const $ = id => document.getElementById(id);
+  const el = (etiqueta, clase) => { const e = document.createElement(etiqueta); if (clase) e.className = clase; return e; };
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------- Fechas ----------
+  const p2 = n => String(n).padStart(2, '0');
+  const claveDia = ms => { const f = new Date(ms); return f.getFullYear() + '-' + p2(f.getMonth() + 1) + '-' + p2(f.getDate()); };
+  const claveMes = ms => claveDia(ms).slice(0, 7);
+  const deClave = k => { const t = k.split('-').map(Number); return new Date(t[0], t[1] - 1, t[2]); };
+  const sumaDias = (f, n) => { const d = new Date(f.getFullYear(), f.getMonth(), f.getDate()); d.setDate(d.getDate() + n); return d; };
+  const lunesDe = f => sumaDias(f, -((f.getDay() + 6) % 7));
+  const fechaLarga = f => f.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const mesCorto = f => f.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+  const fmtHora = ms => new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+  // ---------- Duraciones ----------
+  const partes = ms => { const m = Math.max(0, Math.round(ms / MIN)); return { h: Math.floor(m / 60), m: m % 60, total: m }; };
+  function fmtDur(ms) {
+    const { h, m } = partes(ms);
+    if (h && m) return h + ' h ' + p2(m) + ' min';
+    if (h) return h + ' h';
+    return m + ' min';
+  }
+  function fmtCorto(ms) { const { h, m } = partes(ms); return h ? h + 'h' + p2(m) : m + 'm'; }
+  function fmtReloj(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
+    return h ? h + ':' + p2(mi) + ':' + p2(se) : mi + ':' + p2(se);
+  }
+
+  // Escribe texto solo si cambia (se llama cada segundo).
+  function pon(nodo, txt) { const k = 't' + txt; if (nodo._k !== k) { nodo._k = k; nodo.textContent = txt; } }
+  // Duración con cifras grandes y unidades pequeñas: 1 h 05 min.
+  function ponDur(nodo, ms) {
+    const { h, m } = partes(ms), k = 'd' + h + ':' + m;
+    if (nodo._k === k) return;
+    nodo._k = k; nodo.textContent = '';
+    const trozo = (n, u) => { const a = el('span', 'n'), b = el('span', 'u'); a.textContent = n; b.textContent = u; nodo.append(a, b); };
+    if (h) trozo(String(h), 'h');
+    if (!h || m) trozo(h ? p2(m) : String(m), 'min');
+  }
+
+  // ---------- Estado de la página ----------
+  let db = null;
+  let estado = { tv: 0, mov: 0 };
+  let estadoListo = false;      // ya hay una lectura confirmada por el servidor
+  let sinDatos = false, caido = false, soloLectura = false, lento = false;
+  const meses = new Map();      // 'AAAA-MM' -> { sesiones, baja }
+  const ocupados = new Set();
+  let hoyClave = claveDia(Date.now());
+  let semana = lunesDe(new Date());
+  let diaSel = hoyClave;
+
+  const puedeEscribir = () => !!db && estadoListo && !soloLectura && !caido;
+
+  function leerEstado(x) {
+    const inicio = v => (Number.isFinite(v) && v > 0 ? v : 0);
+    return { tv: inicio(x && x.tv), mov: inicio(x && x.mov) };
+  }
+
+  function sesionesDe(clave) {
+    const mes = meses.get(clave.slice(0, 7));
+    if (!mes) return [];
+    const lista = [];
+    for (const [id, x] of Object.entries(mes.sesiones)) {
+      if (!x || typeof x !== 'object' || x.del === true) continue;
+      if (!IDS.includes(x.d) || !Number.isFinite(x.s) || !Number.isFinite(x.ms) || x.ms <= 0) continue;
+      if (claveDia(x.s) !== clave) continue;
+      lista.push({ id, d: x.d, s: x.s, ms: x.ms, man: x.man === true });
+    }
+    return lista.sort((a, b) => a.s - b.s);
+  }
+
+  // Minutos guardados de un día más lo que lleve un cronómetro que empezó ese día.
+  function totalesDe(clave, ahora) {
+    const t = { tv: 0, mov: 0 };
+    for (const x of sesionesDe(clave)) t[x.d] += x.ms;
+    for (const d of IDS) { const ini = estado[d]; if (ini && claveDia(ini) === clave) t[d] += Math.max(0, ahora - ini); }
+    return t;
+  }
+
+  // ---------- Datos compartidos ----------
+  // Los datos viven en este dispositivo (localStorage), un documento por clave.
+  const PREFIJO = 'pantallas:';
+  const esObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const mezclar = (a, b) => { const o = Object.assign({}, a); for (const k of Object.keys(b)) o[k] = esObj(b[k]) && esObj(o[k]) ? mezclar(o[k], b[k]) : b[k]; return o; };
+  const almacen = (() => {
+    const oyentes = new Map();
+    const leer = ruta => { try { const t = localStorage.getItem(PREFIJO + ruta); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+    const foto = ruta => { const d = leer(ruta); return { exists: !!d, data: () => d, metadata: { fromCache: false } }; };
+    const avisar = ruta => (oyentes.get(ruta) || []).slice().forEach(f => f(foto(ruta)));
+    const guardar = (ruta, d) => { try { localStorage.setItem(PREFIJO + ruta, JSON.stringify(d)); } catch (e) { throw { code: 'quota_exceeded' }; } avisar(ruta); };
+    window.addEventListener('storage', e => { if (e.key && e.key.startsWith(PREFIJO)) avisar(e.key.slice(PREFIJO.length)); });
+    return { doc: ruta => ({
+      get: async () => foto(ruta),
+      set: async d => guardar(ruta, d),
+      update: async d => guardar(ruta, mezclar(leer(ruta) || {}, d)),
+      onSnapshot: f => { oyentes.set(ruta, (oyentes.get(ruta) || []).concat(f)); f(foto(ruta)); return () => oyentes.set(ruta, (oyentes.get(ruta) || []).filter(g => g !== f)); }
+    }) };
+  })();
+  async function obtenerDb() {
+    try { localStorage.setItem(PREFIJO + 'prueba', '1'); localStorage.removeItem(PREFIJO + 'prueba'); } catch (e) { return null; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return almacen;
+  }
+
+  const colas = new Map();      // una escritura a la vez por documento
+  function enCola(ruta, tarea) {
+    const previa = colas.get(ruta) || Promise.resolve();
+    const sig = previa.catch(() => {}).then(tarea);
+    colas.set(ruta, sig);
+    return sig;
+  }
+
+  // Mezcla campos en un documento; si todavía no existe, lo crea.
+  function fusionar(ruta, parche) {
+    if (!db) return Promise.reject({ code: 'not_granted' });
+    return enCola(ruta, async () => {
+      const ref = db.doc(ruta);
+      const intento = async () => {
+        try { await ref.update(parche); }
+        catch (e) {
+          if (!e || e.code !== 'invalid_argument') throw e;
+          const foto = await ref.get();
+          if (foto.exists) throw e;          // existe: lo que falta es permiso para escribir
+          await ref.set(parche);
+        }
+      };
+      try { await intento(); }
+      catch (e) {
+        if (!e || e.code !== 'unavailable') throw e;
+        await espera(500 + Math.random() * 700);
+        await intento();
+      }
+    });
+  }
+
+  function falloEscritura(e) {
+    const c = e && e.code;
+    if (c === 'invalid_argument') { soloLectura = true; toast('Con tu acceso puedes ver los datos, pero no cambiarlos.'); }
+    else if (c === 'quota_exceeded') toast('No queda espacio para guardar más datos.');
+    else if (c === 'resource_exhausted') toast('Demasiados cambios seguidos. Espera unos segundos.');
+    else if (c === 'revoked' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') { caido = true; toast('Ahora mismo no se pueden guardar cambios.'); }
+    else toast('No se ha podido guardar. Inténtalo otra vez.');
+    pintarTodo();
+  }
+
+  async function escribir(marca, tarea) {
+    ocupados.add(marca); pintarControles();
+    try { await tarea(); } catch (e) { falloEscritura(e); }
+    finally { ocupados.delete(marca); pintarControles(); }
+  }
+
+  function conectarEstado() {
+    const reloj = setTimeout(() => { lento = true; pintarEstado(); }, 10000);
+    db.doc(RUTA_ESTADO).onSnapshot(foto => {
+      estado = leerEstado(foto.exists ? foto.data() : null);
+      if (!(foto.metadata && foto.metadata.fromCache)) { estadoListo = true; lento = false; clearTimeout(reloj); }
+      pintarTodo();
+    }, () => { clearTimeout(reloj); caido = true; pintarTodo(); });
+  }
+
+  function vigilarMes(clave) {
+    if (!db || meses.has(clave)) return;
+    const mes = { sesiones: {}, baja: null };
+    meses.set(clave, mes);
+    mes.baja = db.doc('meses/' + clave).onSnapshot(foto => {
+      const datos = foto.exists ? foto.data() : null;
+      mes.sesiones = datos && datos.sesiones && typeof datos.sesiones === 'object' ? datos.sesiones : {};
+      pintarTodo();
+    }, e => { mes.baja = null; if (e && e.code === 'revoked') { caido = true; pintarTodo(); } });
+  }
+
+  // Se llama al arrancar, al cambiar de semana y al cambiar de día; nunca al pintar.
+  function ajustarMeses() {
+    const hacen = new Set([claveMes(Date.now()), claveMes(semana.getTime()), claveMes(sumaDias(semana, 6).getTime())]);
+    for (const k of hacen) vigilarMes(k);
+    if (meses.size > 8) for (const [k, m] of meses) if (!hacen.has(k)) { if (m.baja) m.baja(); meses.delete(k); }
+  }
+
+  // ---------- Pintado ----------
+  function pintarEstado() {
+    let e = 'espera', txt = 'Conectando…', nota = '';
+    if (sinDatos) { e = 'mal'; txt = 'Sin guardado'; nota = 'El navegador no deja guardar datos. Sal del modo privado y vuelve a abrir la app.'; }
+    else if (caido) { e = 'mal'; txt = 'Sin conexión'; nota = 'Ahora mismo no se pueden guardar cambios.'; }
+    else if (soloLectura) { e = 'ok'; txt = 'Solo lectura'; nota = 'Con tu acceso puedes ver los datos, pero no apuntar ni cambiar nada.'; }
+    else if (estadoListo) { e = 'ok'; txt = 'Guardado en este dispositivo'; }
+    else if (lento) { e = 'mal'; txt = 'Sin respuesta'; nota = 'Todavía no se ha podido conectar con los datos. Lo que ves puede no estar al día.'; }
+    const nodo = $('estado'); nodo.dataset.e = e; pon(nodo, txt);
+    const aviso = $('aviso'); pon(aviso, nota); aviso.hidden = !nota;
+  }
+
+  let escalaRegla = 0;
+  function pintarMarcas(escala) {
+    if (escala === escalaRegla) return;
+    escalaRegla = escala;
+    const cont = $('regla-marcas'); cont.textContent = '';
+    const paso = escala <= 120 ? 15 : escala <= 360 ? 30 : 60;
+    const pasoTxt = escala <= 120 ? 30 : escala <= 300 ? 60 : escala <= 600 ? 120 : 240;
+    for (let m = 0; m <= escala; m += paso) {
+      const marca = el('i', 'marca');
+      marca.style.left = (m / escala * 100) + '%';
+      if (m === escala) marca.classList.add('ultima');
+      if (m % pasoTxt === 0) {
+        marca.classList.add('con-txt');
+        if (m === 0) marca.classList.add('primera');
+        const s = el('span'); s.textContent = m === 0 ? '0' : fmtDur(m * MIN); marca.append(s);
+      }
+      cont.append(marca);
+    }
+  }
+
+  function pintarHoy(ahora) {
+    const t = totalesDe(hoyClave, ahora), total = t.tv + t.mov;
+    ponDur($('hoy-total'), total);
+    pon($('hoy-tv'), fmtDur(t.tv));
+    pon($('hoy-mov'), fmtDur(t.mov));
+
+    const escala = Math.max(60, Math.ceil((total / MIN + 1) / 30) * 30);
+    const pct = ms => Math.min(100, ms / (escala * MIN) * 100) + '%';
+    $('seg-tv').style.width = pct(t.tv);
+    $('seg-mov').style.width = pct(t.mov);
+    pintarMarcas(escala);
+    $('regla').setAttribute('aria-label', 'Hoy: TV ' + fmtDur(t.tv) + ', móvil ' + fmtDur(t.mov) + '.');
+  }
+
+  function pintarCronos(ahora) {
+    const t = totalesDe(hoyClave, ahora), activo = puedeEscribir();
+    for (const d of IDS) {
+      const ini = estado[d], on = ini > 0, marca = on ? '1' : '0';
+      const art = $('crono-' + d);
+      if (art.dataset.on !== marca) art.dataset.on = marca;
+      const reloj = $('reloj-' + d);
+      if (on) pon(reloj, fmtReloj(ahora - ini)); else ponDur(reloj, t[d]);
+      let sub = 'Hoy en total';
+      if (on) {
+        sub = claveDia(ini) === hoyClave ? 'En marcha desde las ' + fmtHora(ini) : 'En marcha desde el ' + fechaLarga(new Date(ini)) + ', ' + fmtHora(ini);
+        if (ahora - ini > SESION_LARGA) sub += '. ¿Se quedó encendido?';
+      }
+      pon($('sub-' + d), sub);
+      const btn = $('btn-' + d);
+      pon(btn, (on ? 'Parar ' : 'Empezar ') + DISP[d].nombre);
+      btn.disabled = !activo || ocupados.has(d);
+    }
+  }
+
+  const cols = [];
+  function construirColumnas() {
+    const cont = $('graf-cols'), letras = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    for (let i = 0; i < 7; i++) {
+      const b = el('button', 'dia'); b.type = 'button'; b.id = 'dia-' + i;
+      const zona = el('span', 'dia-zona'), valor = el('span', 'dia-valor num'), barra = el('span', 'dia-barra'), bm = el('i', 'b-mov'), bt = el('i', 'b-tv');
+      barra.append(bm, bt); zona.append(valor, barra);
+      const pie = el('span', 'dia-pie'), letra = el('b'), num = el('span');
+      letra.textContent = letras[i]; pie.append(letra, num);
+      b.append(zona, pie);
+      const col = { b, valor, bm, bt, num, clave: '' };
+      b.addEventListener('click', () => { if (col.clave) { diaSel = col.clave; pintarSemana(Date.now()); pintarSesiones(); } });
+      cont.append(b); cols.push(col);
+    }
+  }
+
+  function pintarSemana(ahora) {
+    const dias = [], suma = { tv: 0, mov: 0 };
+    let max = 0, totalSem = 0, apuntados = 0;
+    for (let i = 0; i < 7; i++) {
+      const f = sumaDias(semana, i), clave = claveDia(f.getTime()), futuro = clave > hoyClave;
+      const t = futuro ? { tv: 0, mov: 0 } : totalesDe(clave, ahora), tot = t.tv + t.mov;
+      totalSem += tot; suma.tv += t.tv; suma.mov += t.mov;
+      if (tot > 0) apuntados++;
+      max = Math.max(max, tot);
+      dias.push({ f, clave, futuro, t, tot });
+    }
+    const media = 30 * MIN;
+    const escala = Math.max(60 * MIN, Math.ceil(max / media) * media);
+    const px = ms => (ms <= 0 ? 0 : Math.max(3, Math.round(ms / escala * ALTO_GRAF)));
+
+    dias.forEach((d, i) => {
+      const c = cols[i];
+      c.clave = d.futuro ? '' : d.clave;
+      c.b.disabled = d.futuro;
+      c.b.setAttribute('aria-pressed', d.clave === diaSel ? 'true' : 'false');
+      c.b.classList.toggle('es-hoy', d.clave === hoyClave);
+      pon(c.num, String(d.f.getDate()));
+      pon(c.valor, Math.round(d.tot / MIN) > 0 ? fmtCorto(d.tot) : '');
+      c.bt.hidden = d.t.tv <= 0; c.bm.hidden = d.t.mov <= 0;
+      c.bt.style.height = px(d.t.tv) + 'px'; c.bm.style.height = px(d.t.mov) + 'px';
+      c.b.setAttribute('aria-label', fechaLarga(d.f) + ': ' + (d.futuro ? 'todavía no ha llegado' : fmtDur(d.tot) + ' (TV ' + fmtDur(d.t.tv) + ', móvil ' + fmtDur(d.t.mov) + ')'));
+    });
+
+    const fin = sumaDias(semana, 6), anio = fin.getFullYear() !== new Date(ahora).getFullYear() ? ' ' + fin.getFullYear() : '';
+    pon($('sem-rango'), semana.getMonth() === fin.getMonth()
+      ? semana.getDate() + '–' + fin.getDate() + ' ' + mesCorto(fin) + anio
+      : semana.getDate() + ' ' + mesCorto(semana) + ' – ' + fin.getDate() + ' ' + mesCorto(fin) + anio);
+    $('sem-sig').disabled = semana.getTime() >= lunesDe(deClave(hoyClave)).getTime();
+
+    $('sem-vacio').hidden = Math.round(totalSem / MIN) > 0;
+    pon($('sem-total'), fmtDur(totalSem));
+    pon($('sem-media'), apuntados ? fmtDur(totalSem / apuntados) : '0 min');
+    pon($('sem-tv'), fmtDur(suma.tv));
+    pon($('sem-mov'), fmtDur(suma.mov));
+  }
+
+  let firmaSes = '';
+  function pintarSesiones() {
+    const lista = sesionesDe(diaSel), activo = puedeEscribir();
+    pon($('t-ses'), diaSel === hoyClave ? 'Sesiones de hoy' : 'Sesiones del ' + fechaLarga(deClave(diaSel)));
+    const firma = diaSel + '|' + (activo ? 1 : 0) + '|' + lista.map(x => x.id + ':' + x.ms).join(',');
+    if (firma === firmaSes) return;      // no se toca la lista si no ha cambiado
+    firmaSes = firma;
+    const ul = $('ses-lista'); ul.textContent = '';
+    for (const x of lista) {
+      const li = el('li', 'ses'); li.dataset.id = x.id; li.dataset.d = x.d;
+      const chip = el('span', 'ses-chip'); chip.setAttribute('aria-hidden', 'true');
+      const txt = el('div', 'ses-txt'), nom = el('b'), cuando = el('span');
+      const hora = x.man ? 'Añadido a mano' : fmtHora(x.s) + ' – ' + fmtHora(x.s + x.ms);
+      nom.textContent = DISP[x.d].nombre; cuando.textContent = hora; txt.append(nom, cuando);
+      const dur = el('span', 'ses-dur num'); dur.textContent = fmtDur(x.ms);
+      const acc = el('div', 'ses-acc');
+      const b1 = el('button', 'btn-suave'); b1.type = 'button'; b1.dataset.acc = 'cambiar'; b1.textContent = 'Cambiar minutos';
+      const b2 = el('button', 'btn-suave'); b2.type = 'button'; b2.dataset.acc = 'borrar'; b2.textContent = 'Borrar';
+      b1.setAttribute('aria-label', 'Cambiar minutos: ' + DISP[x.d].nombre + ', ' + hora);
+      b2.setAttribute('aria-label', 'Borrar: ' + DISP[x.d].nombre + ', ' + hora);
+      b1.disabled = b2.disabled = !activo;
+      acc.append(b1, b2);
+      li.append(chip, txt, dur, acc);
+      ul.append(li);
+    }
+    $('ses-vacio').hidden = lista.length > 0;
+  }
+
+  function pintarControles() {
+    const activo = puedeEscribir();
+    $('man-enviar').disabled = !activo || ocupados.has('man');
+    for (const d of IDS) $('btn-' + d).disabled = !activo || ocupados.has(d);
+  }
+
+  function pintarTodo() {
+    const ahora = Date.now();
+    pintarEstado();
+    pon($('fecha-hoy'), fechaLarga(new Date(ahora)));
+    pintarHoy(ahora); pintarCronos(ahora); pintarSemana(ahora); pintarSesiones(); pintarControles();
+  }
+
+  // ---------- Avisos y diálogos ----------
+  let relojToast = null;
+  function ocultarToast() { $('toast').hidden = true; clearTimeout(relojToast); }
+  function toast(txt, accion, alPulsar) {
+    $('toast-txt').textContent = txt;
+    const b = $('toast-btn');
+    if (accion) { b.textContent = accion; b.hidden = false; b.onclick = () => { ocultarToast(); alPulsar(); }; }
+    else { b.hidden = true; b.onclick = null; }
+    $('toast').hidden = false;
+    clearTimeout(relojToast);
+    relojToast = setTimeout(ocultarToast, accion ? 7000 : 3500);
+  }
+
+  function abrirDialogo(dlg) {
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    const campo = dlg.querySelector('input');
+    if (campo) { campo.focus(); campo.select(); }
+  }
+  function cerrarDialogo(dlg) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+
+  function leerMinutos(campo, max) {
+    const v = Math.round(Number(String(campo.value).replace(',', '.')));
+    return campo.value !== '' && Number.isFinite(v) && v >= 1 && v <= max ? v : null;
+  }
+  function ponError(id, txt) { const n = $(id); n.textContent = txt; n.hidden = !txt; }
+
+  // ---------- Acciones ----------
+  function alternar(d) {
+    if (!puedeEscribir() || ocupados.has(d)) return;
+    const ini = estado[d];
+    if (!ini) { escribir(d, () => fusionar(RUTA_ESTADO, { [d]: Date.now() })); return; }
+    const dur = Math.max(0, Date.now() - ini);
+    if (dur > SESION_LARGA) { abrirLargo(d, ini, dur); return; }
+    cerrarSesion(d, ini, dur);
+  }
+
+  // Primero se apunta la sesión y luego se para el cronómetro: si algo falla a medias, basta con volver a pulsar.
+  function cerrarSesion(d, ini, dur) {
+    return escribir(d, async () => {
+      if (dur >= MIN) await fusionar('meses/' + claveMes(ini), { sesiones: { [d + '-' + ini]: { d, s: ini, ms: Math.round(dur) } } });
+      await fusionar(RUTA_ESTADO, { [d]: 0 });
+      toast(dur >= MIN ? 'Apuntado: ' + DISP[d].nombre + ', ' + fmtDur(dur) : 'Menos de 1 min: no se apunta.');
+    });
+  }
+
+  let largoCtx = null;
+  function abrirLargo(d, ini, dur) {
+    largoCtx = { d, ini };
+    $('largo-txt').textContent = 'El cronómetro de ' + DISP[d].nombre + ' lleva ' + fmtDur(dur) + ' en marcha. Apunta solo lo que haya visto de verdad.';
+    $('largo-min').value = Math.round(dur / MIN);
+    ponError('largo-error', '');
+    abrirDialogo($('dlg-largo'));
+  }
+
+  let editarCtx = null;
+  function abrirEditar(x) {
+    editarCtx = x;
+    $('editar-txt').textContent = DISP[x.d].nombre + ', ' + (x.man ? 'añadido a mano' : fmtHora(x.s) + ' – ' + fmtHora(x.s + x.ms));
+    $('editar-min').value = Math.max(1, Math.round(x.ms / MIN));
+    ponError('editar-error', '');
+    abrirDialogo($('dlg-editar'));
+  }
+
+  function borrar(x) {
+    const ruta = 'meses/' + claveMes(x.s);
+    escribir('ses', async () => {
+      await fusionar(ruta, { sesiones: { [x.id]: { del: true } } });
+      toast('Borrado: ' + DISP[x.d].nombre + ', ' + fmtDur(x.ms), 'Deshacer',
+        () => escribir('ses', () => fusionar(ruta, { sesiones: { [x.id]: { del: false } } })));
+    });
+  }
+
+  function irADia(clave) {
+    semana = lunesDe(deClave(clave)); diaSel = clave;
+    ajustarMeses(); pintarTodo();
+  }
+  function moverSemana(n) {
+    const indice = Math.round((deClave(diaSel).getTime() - semana.getTime()) / 86400000);
+    semana = sumaDias(semana, 7 * n);
+    const clave = claveDia(sumaDias(semana, Math.min(6, Math.max(0, indice))).getTime());
+    diaSel = clave > hoyClave ? hoyClave : clave;
+    ajustarMeses(); pintarTodo();
+  }
+
+  // ---------- Eventos ----------
+  for (const d of IDS) $('btn-' + d).addEventListener('click', () => alternar(d));
+  $('sem-ant').addEventListener('click', () => moverSemana(-1));
+  $('sem-sig').addEventListener('click', () => moverSemana(1));
+
+  $('ses-lista').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-acc]');
+    if (!btn) return;
+    const id = btn.closest('li').dataset.id, x = sesionesDe(diaSel).find(s => s.id === id);
+    if (!x) return;
+    if (btn.dataset.acc === 'cambiar') abrirEditar(x); else borrar(x);
+  });
+
+  document.querySelectorAll('.rapidos button').forEach(b => b.addEventListener('click', () => { $('man-min').value = b.dataset.min; ponError('man-error', ''); }));
+
+  $('man-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (!puedeEscribir() || ocupados.has('man')) return;
+    const d = $('man-mov').checked ? 'mov' : 'tv', dia = $('man-dia').value, min = leerMinutos($('man-min'), 600);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return ponError('man-error', 'Elige el día.');
+    if (dia > hoyClave) return ponError('man-error', 'Ese día todavía no ha llegado. Elige hoy o un día anterior.');
+    if (min == null) return ponError('man-error', 'Escribe los minutos: un número entre 1 y 600.');
+    ponError('man-error', '');
+    const f = deClave(dia), s = new Date(f.getFullYear(), f.getMonth(), f.getDate(), 12).getTime();
+    const id = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    escribir('man', async () => {
+      await fusionar('meses/' + dia.slice(0, 7), { sesiones: { [id]: { d, s, ms: min * MIN, man: true } } });
+      $('man-min').value = '';
+      irADia(dia);
+      toast('Apuntado: ' + DISP[d].nombre + ', ' + fmtDur(min * MIN));
+    });
+  });
+
+  $('editar-cancelar').addEventListener('click', () => cerrarDialogo($('dlg-editar')));
+  $('editar-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const x = editarCtx, min = leerMinutos($('editar-min'), 1440);
+    if (!x) return cerrarDialogo($('dlg-editar'));
+    if (min == null) return ponError('editar-error', 'Escribe los minutos: un número entre 1 y 1440.');
+    cerrarDialogo($('dlg-editar'));
+    escribir('ses', () => fusionar('meses/' + claveMes(x.s), { sesiones: { [x.id]: { ms: min * MIN } } }));
+  });
+
+  $('largo-cancelar').addEventListener('click', () => cerrarDialogo($('dlg-largo')));
+  $('largo-descartar').addEventListener('click', () => {
+    const c = largoCtx; cerrarDialogo($('dlg-largo'));
+    if (!c) return;
+    escribir(c.d, async () => { await fusionar(RUTA_ESTADO, { [c.d]: 0 }); toast('Cronómetro de ' + DISP[c.d].nombre + ' parado sin apuntar nada.'); });
+  });
+  $('largo-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const c = largoCtx, min = leerMinutos($('largo-min'), 1440);
+    if (!c) return cerrarDialogo($('dlg-largo'));
+    if (min == null) return ponError('largo-error', 'Escribe los minutos: un número entre 1 y 1440.');
+    cerrarDialogo($('dlg-largo'));
+    cerrarSesion(c.d, c.ini, min * MIN);
+  });
+
+  // ---------- Copia de seguridad ----------
+  $('copia-guardar').addEventListener('click', async () => {
+    const datos = { app: 'pantallas', meses: {} };
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith(PREFIJO + 'meses/')) datos.meses[k.slice((PREFIJO + 'meses/').length)] = JSON.parse(localStorage.getItem(k));
+    }
+    const fichero = new File([JSON.stringify(datos)], 'pantallas-' + hoyClave + '.json', { type: 'application/json' });
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [fichero] })) {
+      try { await navigator.share({ files: [fichero] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = el('a'); a.href = URL.createObjectURL(fichero); a.download = fichero.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  });
+  $('copia-abrir').addEventListener('click', () => $('copia-fichero').click());
+  $('copia-fichero').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; ev.target.value = '';
+    if (!f) return;
+    try {
+      const datos = JSON.parse(await f.text());
+      if (datos.app !== 'pantallas' || !esObj(datos.meses)) throw 0;
+      let nuevas = 0;
+      for (const [mes, doc] of Object.entries(datos.meses)) {
+        if (!/^\d{4}-\d{2}$/.test(mes) || !esObj(doc) || !esObj(doc.sesiones)) continue;
+        const aqui = (await db.doc('meses/' + mes).get()).data(), ya = (aqui && aqui.sesiones) || {}, faltan = {};
+        for (const [id, x] of Object.entries(doc.sesiones)) if (!(id in ya) && esObj(x)) { faltan[id] = x; if (!x.del) nuevas++; }
+        if (Object.keys(faltan).length) await fusionar('meses/' + mes, { sesiones: faltan });
+      }
+      toast(nuevas ? 'Sesiones añadidas: ' + nuevas : 'No había nada nuevo en la copia.');
+    } catch (e) { toast('Ese archivo no es una copia de Pantallas.'); }
+  });
+
+  // ---------- Reloj ----------
+  let minutoPrevio = '';
+  function tic() {
+    const ahora = Date.now(), k = claveDia(ahora);
+    if (k !== hoyClave) {                // ha pasado la medianoche
+      const lunesViejo = lunesDe(deClave(hoyClave)).getTime();
+      if (diaSel === hoyClave) diaSel = k;
+      if (semana.getTime() === lunesViejo) semana = lunesDe(new Date(ahora));
+      hoyClave = k; $('man-dia').max = k;
+      ajustarMeses(); pintarTodo();
+      return;
+    }
+    pintarCronos(ahora); pintarHoy(ahora);
+    const enMarcha = IDS.some(d => estado[d] > 0), minuto = enMarcha ? String(Math.floor(ahora / MIN)) : '';
+    if (minuto !== minutoPrevio) { minutoPrevio = minuto; if (enMarcha) pintarSemana(ahora); }
+  }
+
+  // ---------- Arranque ----------
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  construirColumnas();
+  $('man-dia').value = hoyClave; $('man-dia').max = hoyClave;
+  pintarTodo();
+  setInterval(tic, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tic(); });
+
+  obtenerDb().then(base => {
+    db = base;
+    if (!db) { sinDatos = true; pintarTodo(); return; }
+    conectarEstado(); ajustarMeses(); pintarTodo();
+  });
+})();
+</script>
+</body>
+</html>
