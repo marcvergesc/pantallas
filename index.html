@@ -104,6 +104,53 @@ button{cursor:pointer}
 </section>
 
 <style>
+.manual summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;list-style:none;cursor:pointer;font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
+.manual summary::-webkit-details-marker{display:none}
+.manual summary::after{content:"+";font-family:var(--font-mono);font-size:1.3rem;line-height:1}
+.manual[open] summary::after{content:"−"}
+.manual form{display:grid;gap:14px;margin-top:16px}
+.man-disp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;border:0}
+.man-disp legend{padding:0;margin-bottom:6px;font-size:.88rem;font-weight:600}
+.man-disp label{position:relative;display:block;--c:var(--tv);--c-ink:var(--tv-ink)}
+.man-disp label+label{--c:var(--mov);--c-ink:var(--mov-ink)}
+.man-disp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.man-disp span{display:grid;place-items:center;min-height:46px;border-radius:12px;border:2px solid var(--line);font-weight:600}
+.man-disp input:checked+span{border-color:var(--c);background:var(--c);color:var(--c-ink)}
+.man-disp input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.man-fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.campo{display:grid;gap:6px;font-size:.88rem;font-weight:600}
+.campo input{width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:1rem;font-weight:400}
+.rapidos{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.man-dur{font-weight:700}
+.btn-suave{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:.88rem;font-weight:600}
+.btn-suave:disabled{opacity:.45;cursor:not-allowed}
+.btn-principal{min-height:48px;padding:8px 18px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:1rem;font-weight:800}
+.btn-principal:disabled{opacity:.45;cursor:not-allowed}
+.error{color:var(--over);font-size:.9rem;font-weight:600}
+</style>
+<details class="tarjeta manual" id="manual" open>
+  <summary>Apuntar de una hora a otra</summary>
+  <form id="man-form" novalidate>
+    <fieldset class="man-disp">
+      <legend>Pantalla</legend>
+      <label><input type="radio" name="man-d" id="man-tv" value="tv" checked><span>TV</span></label>
+      <label><input type="radio" name="man-d" id="man-mov" value="mov"><span>Móvil</span></label>
+    </fieldset>
+    <label class="campo" for="man-dia"><span>Día</span><input type="date" id="man-dia" required></label>
+    <div class="man-fila">
+      <label class="campo" for="man-desde"><span>Desde</span><input type="time" id="man-desde" required></label>
+      <label class="campo" for="man-hasta"><span>Hasta</span><input type="time" id="man-hasta" required></label>
+    </div>
+    <div class="rapidos">
+      <button type="button" class="btn-suave" id="man-ahora">Hasta ahora mismo</button>
+      <span class="man-dur num" id="man-dur" role="status"></span>
+    </div>
+    <p class="error" id="man-error" role="alert" hidden></p>
+    <button type="submit" class="btn-principal" id="man-enviar" disabled>Apuntar</button>
+  </form>
+</details>
+
+<style>
 .cronos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:339px){.cronos{grid-template-columns:minmax(0,1fr)}}
 .crono{--c:var(--tv);--c-ink:var(--tv-ink);display:grid;gap:8px;padding:16px;border-radius:18px;border:2px solid var(--c);background:var(--surface);transition:background-color .25s ease,color .25s ease}
@@ -145,53 +192,6 @@ button{cursor:pointer}
     <button type="button" class="crono-btn" id="btn-mov" disabled>Empezar Móvil</button>
   </article>
 </section>
-
-<style>
-.manual summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;list-style:none;cursor:pointer;font-size:1.05rem;font-weight:800;letter-spacing:-.01em}
-.manual summary::-webkit-details-marker{display:none}
-.manual summary::after{content:"+";font-family:var(--font-mono);font-size:1.3rem;line-height:1}
-.manual[open] summary::after{content:"−"}
-.manual form{display:grid;gap:14px;margin-top:16px}
-.man-disp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;border:0}
-.man-disp legend{padding:0;margin-bottom:6px;font-size:.88rem;font-weight:600}
-.man-disp label{position:relative;display:block;--c:var(--tv);--c-ink:var(--tv-ink)}
-.man-disp label+label{--c:var(--mov);--c-ink:var(--mov-ink)}
-.man-disp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.man-disp span{display:grid;place-items:center;min-height:46px;border-radius:12px;border:2px solid var(--line);font-weight:600}
-.man-disp input:checked+span{border-color:var(--c);background:var(--c);color:var(--c-ink)}
-.man-disp input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
-.man-fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.campo{display:grid;gap:6px;font-size:.88rem;font-weight:600}
-.campo input{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:1rem;font-weight:400}
-.rapidos{display:flex;flex-wrap:wrap;gap:8px}
-.btn-suave{min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:.88rem;font-weight:600}
-.btn-suave:disabled{opacity:.45;cursor:not-allowed}
-.btn-principal{min-height:48px;padding:8px 18px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-size:1rem;font-weight:800}
-.btn-principal:disabled{opacity:.45;cursor:not-allowed}
-.error{color:var(--over);font-size:.9rem;font-weight:600}
-</style>
-<details class="tarjeta manual" id="manual">
-  <summary>Añadir tiempo a mano</summary>
-  <form id="man-form" novalidate>
-    <fieldset class="man-disp">
-      <legend>Pantalla</legend>
-      <label><input type="radio" name="man-d" id="man-tv" value="tv" checked><span>TV</span></label>
-      <label><input type="radio" name="man-d" id="man-mov" value="mov"><span>Móvil</span></label>
-    </fieldset>
-    <div class="man-fila">
-      <label class="campo" for="man-dia"><span>Día</span><input type="date" id="man-dia" required></label>
-      <label class="campo" for="man-min"><span>Minutos</span><input type="number" id="man-min" inputmode="numeric" min="1" max="600" step="1" placeholder="30" required></label>
-    </div>
-    <div class="rapidos" role="group" aria-label="Minutos habituales">
-      <button type="button" class="btn-suave num" data-min="15">15 min</button>
-      <button type="button" class="btn-suave num" data-min="30">30 min</button>
-      <button type="button" class="btn-suave num" data-min="45">45 min</button>
-      <button type="button" class="btn-suave num" data-min="60">1 h</button>
-    </div>
-    <p class="error" id="man-error" role="alert" hidden></p>
-    <button type="submit" class="btn-principal" id="man-enviar" disabled>Añadir</button>
-  </form>
-</details>
 
 </div>
 <div class="col">
@@ -293,9 +293,12 @@ dialog form{display:grid;gap:14px}
 </style>
 <dialog id="dlg-editar" aria-labelledby="editar-tit">
   <form id="editar-form" novalidate>
-    <h2 id="editar-tit">Cambiar minutos</h2>
+    <h2 id="editar-tit">Cambiar horas</h2>
     <p class="nota" id="editar-txt"></p>
-    <label class="campo" for="editar-min"><span>Minutos</span><input type="number" id="editar-min" inputmode="numeric" min="1" max="1440" step="1" required></label>
+    <div class="man-fila">
+      <label class="campo" for="editar-desde"><span>Desde</span><input type="time" id="editar-desde" required></label>
+      <label class="campo" for="editar-hasta"><span>Hasta</span><input type="time" id="editar-hasta" required></label>
+    </div>
     <p class="error" id="editar-error" role="alert" hidden></p>
     <div class="dlg-acc">
       <button type="button" class="btn-suave" id="editar-cancelar">Cancelar</button>
@@ -307,7 +310,7 @@ dialog form{display:grid;gap:14px}
   <form id="largo-form" novalidate>
     <h2 id="largo-tit">¿Se quedó el cronómetro en marcha?</h2>
     <p id="largo-txt"></p>
-    <label class="campo" for="largo-min"><span>Minutos que apuntar</span><input type="number" id="largo-min" inputmode="numeric" min="1" max="1440" step="1" required></label>
+    <label class="campo" for="largo-hasta"><span>¿A qué hora acabó?</span><input type="time" id="largo-hasta" required></label>
     <p class="error" id="largo-error" role="alert" hidden></p>
     <div class="dlg-acc">
       <button type="button" class="btn-suave" id="largo-cancelar">Seguir contando</button>
@@ -636,7 +639,7 @@ dialog form{display:grid;gap:14px}
   function pintarSesiones() {
     const lista = sesionesDe(diaSel), activo = puedeEscribir();
     pon($('t-ses'), diaSel === hoyClave ? 'Sesiones de hoy' : 'Sesiones del ' + fechaLarga(deClave(diaSel)));
-    const firma = diaSel + '|' + (activo ? 1 : 0) + '|' + lista.map(x => x.id + ':' + x.ms).join(',');
+    const firma = diaSel + '|' + (activo ? 1 : 0) + '|' + lista.map(x => x.id + ':' + x.s + ':' + x.ms).join(',');
     if (firma === firmaSes) return;      // no se toca la lista si no ha cambiado
     firmaSes = firma;
     const ul = $('ses-lista'); ul.textContent = '';
@@ -644,13 +647,13 @@ dialog form{display:grid;gap:14px}
       const li = el('li', 'ses'); li.dataset.id = x.id; li.dataset.d = x.d;
       const chip = el('span', 'ses-chip'); chip.setAttribute('aria-hidden', 'true');
       const txt = el('div', 'ses-txt'), nom = el('b'), cuando = el('span');
-      const hora = x.man ? 'Añadido a mano' : fmtHora(x.s) + ' – ' + fmtHora(x.s + x.ms);
-      nom.textContent = DISP[x.d].nombre; cuando.textContent = hora; txt.append(nom, cuando);
+      const hora = x.man ? 'Sin hora exacta' : fmtHora(x.s) + ' – ' + fmtHora(x.s + x.ms);
+      nom.textContent = x.man ? DISP[x.d].nombre : hora; nom.className = 'num'; cuando.textContent = x.man ? hora : DISP[x.d].nombre; txt.append(nom, cuando);
       const dur = el('span', 'ses-dur num'); dur.textContent = fmtDur(x.ms);
       const acc = el('div', 'ses-acc');
-      const b1 = el('button', 'btn-suave'); b1.type = 'button'; b1.dataset.acc = 'cambiar'; b1.textContent = 'Cambiar minutos';
+      const b1 = el('button', 'btn-suave'); b1.type = 'button'; b1.dataset.acc = 'cambiar'; b1.textContent = 'Cambiar horas';
       const b2 = el('button', 'btn-suave'); b2.type = 'button'; b2.dataset.acc = 'borrar'; b2.textContent = 'Borrar';
-      b1.setAttribute('aria-label', 'Cambiar minutos: ' + DISP[x.d].nombre + ', ' + hora);
+      b1.setAttribute('aria-label', 'Cambiar horas: ' + DISP[x.d].nombre + ', ' + hora);
       b2.setAttribute('aria-label', 'Borrar: ' + DISP[x.d].nombre + ', ' + hora);
       b1.disabled = b2.disabled = !activo;
       acc.append(b1, b2);
@@ -693,9 +696,30 @@ dialog form{display:grid;gap:14px}
   }
   function cerrarDialogo(dlg) { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
 
-  function leerMinutos(campo, max) {
-    const v = Math.round(Number(String(campo.value).replace(',', '.')));
-    return campo.value !== '' && Number.isFinite(v) && v >= 1 && v <= max ? v : null;
+  const horaDe = ms => { const f = new Date(ms); return p2(f.getHours()) + ':' + p2(f.getMinutes()); };
+  const conHora = (f, hora) => { const t = hora.split(':').map(Number); return new Date(f.getFullYear(), f.getMonth(), f.getDate(), t[0], t[1]).getTime(); };
+  // Convierte día + desde + hasta en { s, ms }, o en { error }. Si acaba antes de empezar, es que pasó de medianoche.
+  function leerTramo(dia, desde, hasta) {
+    if (!/^\d{2}:\d{2}/.test(desde) || !/^\d{2}:\d{2}/.test(hasta)) return { error: 'Pon la hora de inicio y la de fin.' };
+    const f = deClave(dia), s = conHora(f, desde);
+    let e = conHora(f, hasta);
+    if (e === s) return { error: 'La hora de inicio y la de fin son la misma.' };
+    if (e < s) {
+      e = conHora(sumaDias(f, 1), hasta);
+      if (e - s > 8 * 60 * MIN) return { error: 'La hora de fin es anterior a la de inicio. Revísalas.' };
+    }
+    if (e > Date.now() + MIN) return { error: 'Esa hora de fin todavía no ha llegado.' };
+    return { s, ms: e - s };
+  }
+  // Evita contar dos veces el mismo rato en la misma pantalla.
+  function choque(d, t, salvo) {
+    const fin = t.s + t.ms, dias = [claveDia(t.s - 86400000), claveDia(t.s), claveDia(fin)];
+    for (const k of new Set(dias)) for (const x of sesionesDe(k)) {
+      if (x.d !== d || x.id === salvo || x.man) continue;
+      if (Math.min(fin, x.s + x.ms) - Math.max(t.s, x.s) >= MIN) return 'Ya hay ' + DISP[d].nombre + ' apuntado de ' + fmtHora(x.s) + ' a ' + fmtHora(x.s + x.ms) + '. Cambia esa sesión o ajusta las horas.';
+    }
+    if (estado[d] && fin - estado[d] >= MIN) return 'El cronómetro de ' + DISP[d].nombre + ' está en marcha desde las ' + fmtHora(estado[d]) + '. Páralo antes o ajusta las horas.';
+    return '';
   }
   function ponError(id, txt) { const n = $(id); n.textContent = txt; n.hidden = !txt; }
 
@@ -721,8 +745,8 @@ dialog form{display:grid;gap:14px}
   let largoCtx = null;
   function abrirLargo(d, ini, dur) {
     largoCtx = { d, ini };
-    $('largo-txt').textContent = 'El cronómetro de ' + DISP[d].nombre + ' lleva ' + fmtDur(dur) + ' en marcha. Apunta solo lo que haya visto de verdad.';
-    $('largo-min').value = Math.round(dur / MIN);
+    $('largo-txt').textContent = 'El cronómetro de ' + DISP[d].nombre + ' lleva ' + fmtDur(dur) + ' en marcha, desde las ' + fmtHora(ini) + '.';
+    $('largo-hasta').value = horaDe(ini + dur);
     ponError('largo-error', '');
     abrirDialogo($('dlg-largo'));
   }
@@ -730,8 +754,9 @@ dialog form{display:grid;gap:14px}
   let editarCtx = null;
   function abrirEditar(x) {
     editarCtx = x;
-    $('editar-txt').textContent = DISP[x.d].nombre + ', ' + (x.man ? 'añadido a mano' : fmtHora(x.s) + ' – ' + fmtHora(x.s + x.ms));
-    $('editar-min').value = Math.max(1, Math.round(x.ms / MIN));
+    $('editar-txt').textContent = DISP[x.d].nombre + ', ' + fechaLarga(new Date(x.s)) + (x.man ? ' (' + fmtDur(x.ms) + ', sin hora exacta)' : '');
+    $('editar-desde').value = x.man ? '' : horaDe(x.s);
+    $('editar-hasta').value = x.man ? '' : horaDe(x.s + x.ms);
     ponError('editar-error', '');
     abrirDialogo($('dlg-editar'));
   }
@@ -770,34 +795,41 @@ dialog form{display:grid;gap:14px}
     if (btn.dataset.acc === 'cambiar') abrirEditar(x); else borrar(x);
   });
 
-  document.querySelectorAll('.rapidos button').forEach(b => b.addEventListener('click', () => { $('man-min').value = b.dataset.min; ponError('man-error', ''); }));
+  function pintarDuracion() {
+    ponError('man-error', '');
+    const a = $('man-desde').value, b = $('man-hasta').value, t = a && b && $('man-dia').value ? leerTramo($('man-dia').value, a, b) : null;
+    $('man-dur').textContent = t && !t.error ? fmtDur(t.ms) : '';
+  }
+  for (const id of ['man-dia', 'man-desde', 'man-hasta']) $(id).addEventListener('input', pintarDuracion);
+  $('man-ahora').addEventListener('click', () => { $('man-dia').value = hoyClave; $('man-hasta').value = horaDe(Date.now()); pintarDuracion(); });
 
   $('man-form').addEventListener('submit', ev => {
     ev.preventDefault();
     if (!puedeEscribir() || ocupados.has('man')) return;
-    const d = $('man-mov').checked ? 'mov' : 'tv', dia = $('man-dia').value, min = leerMinutos($('man-min'), 600);
+    const d = $('man-mov').checked ? 'mov' : 'tv', dia = $('man-dia').value;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return ponError('man-error', 'Elige el día.');
     if (dia > hoyClave) return ponError('man-error', 'Ese día todavía no ha llegado. Elige hoy o un día anterior.');
-    if (min == null) return ponError('man-error', 'Escribe los minutos: un número entre 1 y 600.');
+    const t = leerTramo(dia, $('man-desde').value, $('man-hasta').value), error = t.error || choque(d, t);
+    if (error) return ponError('man-error', error);
     ponError('man-error', '');
-    const f = deClave(dia), s = new Date(f.getFullYear(), f.getMonth(), f.getDate(), 12).getTime();
     const id = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     escribir('man', async () => {
-      await fusionar('meses/' + dia.slice(0, 7), { sesiones: { [id]: { d, s, ms: min * MIN, man: true } } });
-      $('man-min').value = '';
+      await fusionar('meses/' + dia.slice(0, 7), { sesiones: { [id]: { d, s: t.s, ms: t.ms } } });
+      $('man-dia').value = hoyClave; $('man-desde').value = $('man-hasta').value = ''; $('man-dur').textContent = '';
       irADia(dia);
-      toast('Apuntado: ' + DISP[d].nombre + ', ' + fmtDur(min * MIN));
+      toast('Apuntado: ' + DISP[d].nombre + ', de ' + fmtHora(t.s) + ' a ' + fmtHora(t.s + t.ms));
     });
   });
 
   $('editar-cancelar').addEventListener('click', () => cerrarDialogo($('dlg-editar')));
   $('editar-form').addEventListener('submit', ev => {
     ev.preventDefault();
-    const x = editarCtx, min = leerMinutos($('editar-min'), 1440);
+    const x = editarCtx;
     if (!x) return cerrarDialogo($('dlg-editar'));
-    if (min == null) return ponError('editar-error', 'Escribe los minutos: un número entre 1 y 1440.');
+    const t = leerTramo(claveDia(x.s), $('editar-desde').value, $('editar-hasta').value), error = t.error || choque(x.d, t, x.id);
+    if (error) return ponError('editar-error', error);
     cerrarDialogo($('dlg-editar'));
-    escribir('ses', () => fusionar('meses/' + claveMes(x.s), { sesiones: { [x.id]: { ms: min * MIN } } }));
+    escribir('ses', () => fusionar('meses/' + claveMes(x.s), { sesiones: { [x.id]: { s: t.s, ms: t.ms, man: false } } }));
   });
 
   $('largo-cancelar').addEventListener('click', () => cerrarDialogo($('dlg-largo')));
@@ -808,11 +840,15 @@ dialog form{display:grid;gap:14px}
   });
   $('largo-form').addEventListener('submit', ev => {
     ev.preventDefault();
-    const c = largoCtx, min = leerMinutos($('largo-min'), 1440);
+    const c = largoCtx, hora = $('largo-hasta').value;
     if (!c) return cerrarDialogo($('dlg-largo'));
-    if (min == null) return ponError('largo-error', 'Escribe los minutos: un número entre 1 y 1440.');
+    if (!hora) return ponError('largo-error', 'Pon la hora a la que acabó.');
+    const f = new Date(c.ini);
+    let fin = conHora(f, hora);
+    if (fin <= c.ini) fin = conHora(sumaDias(f, 1), hora);
+    if (fin > Date.now()) return ponError('largo-error', 'Tiene que ser una hora entre las ' + fmtHora(c.ini) + ' y ahora.');
     cerrarDialogo($('dlg-largo'));
-    cerrarSesion(c.d, c.ini, min * MIN);
+    cerrarSesion(c.d, c.ini, fin - c.ini);
   });
 
   // ---------- Copia de seguridad ----------
@@ -855,6 +891,7 @@ dialog form{display:grid;gap:14px}
       const lunesViejo = lunesDe(deClave(hoyClave)).getTime();
       if (diaSel === hoyClave) diaSel = k;
       if (semana.getTime() === lunesViejo) semana = lunesDe(new Date(ahora));
+      if ($('man-dia').value === hoyClave) $('man-dia').value = k;
       hoyClave = k; $('man-dia').max = k;
       ajustarMeses(); pintarTodo();
       return;
